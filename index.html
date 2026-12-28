@@ -20,13 +20,7 @@
     .board{position:relative;width:var(--size);height:var(--size);margin:18px 0 12px;isolation:isolate}
     .board::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,#fe83ba22,transparent 65%);z-index:-1}
     .puzzle-svg{width:100%;height:100%;overflow:visible;display:block}
-    .piece{--dx:0px;--dy:0px;--rot:0deg;--delay:0ms;transform-box:fill-box;transform-origin:center;transform:translate3d(var(--dx),var(--dy),0) rotate(var(--rot)) scale(.94);transition:transform 1.65s cubic-bezier(.22,1,.28,1);transition-delay:var(--delay);will-change:transform;backface-visibility:hidden}
-    .piece[data-piece="0"]{--dx:-140px;--dy:-160px;--rot:-13deg;--delay:0ms}
-    .piece[data-piece="1"]{--dx:140px;--dy:-165px;--rot:11deg;--delay:55ms}
-    .piece[data-piece="2"]{--dx:-140px;--dy:165px;--rot:8deg;--delay:110ms}
-    .piece[data-piece="3"]{--dx:140px;--dy:165px;--rot:-12deg;--delay:165ms}
     .piece-seam{stroke:#fff1db;stroke-opacity:.8;stroke-width:6;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:stroke-opacity .9s}
-    .board.done .piece{transform:translate3d(0,0,0) rotate(0) scale(1)}
     .board.done .piece-seam{stroke:#fff4ea;stroke-opacity:.45;stroke-width:6}
     .puzzle-frame{stroke:#ffe0e8;stroke-width:9;opacity:0;transition:opacity .85s 1.25s;pointer-events:none}
     .board.done .puzzle-frame{opacity:1}
@@ -36,8 +30,8 @@
     .action:focus-visible,#sound-toggle:focus-visible{outline:3px solid #fff5cd;outline-offset:4px}
     .small{font-size:12px;color:#bfa5c0;margin-top:3px}.celebrate{position:fixed;left:50%;top:48%;font-size:0;z-index:6;pointer-events:none}.celebrate i{position:absolute;font-size:20px;font-style:normal;animation:burst 1.7s cubic-bezier(.18,.65,.22,1) both;animation-delay:var(--delay);will-change:transform,opacity}
     @keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.1)}}
-    @media(max-width:600px){:root{--size:min(72vw,330px)}main{gap:12px;padding:24px 12px}.board{margin:12px 0 16px}.eyebrow{font-size:9px}.piece[data-piece="0"]{--dx:-65px;--dy:-85px}.piece[data-piece="1"]{--dx:65px;--dy:-85px}.piece[data-piece="2"]{--dx:-65px;--dy:85px}.piece[data-piece="3"]{--dx:65px;--dy:85px}}
-    @media(prefers-reduced-motion:reduce){.flake{animation:none}.piece{transition-duration:.01ms}.celebrate i{animation:none}}
+    @media(max-width:600px){:root{--size:min(72vw,330px)}main{gap:12px;padding:24px 12px}.board{margin:12px 0 16px}.eyebrow{font-size:9px}}
+    @media(prefers-reduced-motion:reduce){.flake{animation:none}.celebrate i{animation:none}}
   #sound-toggle{position:fixed;right:18px;bottom:18px;z-index:15;border-radius:14px;padding:10px 15px;font:600 12px system-ui;background:#2c2342e6;color:#ffe8eb;border:1px solid #ffffff53;cursor:pointer;box-shadow:0 4px 18px #0005;backdrop-filter:blur(8px)}
       
     /* Responsive viewport composition: reserve independent space for all three regions. */
@@ -45,7 +39,7 @@
     html,body{width:100%;height:100%;overflow:hidden}
     main{
       width:100%;height:100svh;height:100dvh;min-height:0;
-      display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+      display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
       justify-items:center;align-items:stretch;gap:0;
       padding:clamp(14px,2.5dvh,26px) 18px max(18px,env(safe-area-inset-bottom));
       overflow:hidden;cursor:default;
@@ -53,8 +47,8 @@
     .hero{display:flex;align-items:center;flex-direction:column;gap:8px;max-width:100%;z-index:2}
     .hero h1{margin:0}
     .hero .subtitle{margin:0;line-height:1.35}
-    .play-area{position:relative;display:grid;place-items:center;min-height:0;width:100%;overflow:visible}
-    .board{width:var(--size);height:var(--size);margin:0;align-self:center;justify-self:center;flex:none}
+    .play-area{container-type:size;position:relative;display:grid;place-items:center;min-height:0;width:100%;overflow:visible}
+    .board{width:min(var(--size),100cqh - 12px);height:auto;aspect-ratio:1;margin:0;align-self:center;justify-self:center;flex:none}
     .footer{position:relative;z-index:8;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0 0;width:100%}
     .button-row{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
     .footer .action{min-height:48px;white-space:nowrap;line-height:1.15}
@@ -64,12 +58,9 @@
 
     /* Manual jigsaw: fluid pointer dragging, magnetic snapping and a subtle target guide. */
     .puzzle-svg{touch-action:none;user-select:none;-webkit-user-select:none}
-    .piece{cursor:grab;touch-action:none;transition:transform .48s cubic-bezier(.16,1,.3,1);transition-delay:0ms;transform-box:view-box;transform-origin:25% 25%}
-    .piece[data-piece="1"]{transform-origin:75% 25%}
-    .piece[data-piece="2"]{transform-origin:25% 75%}
-    .piece[data-piece="3"]{transform-origin:75% 75%}
-    .piece.dragging{cursor:grabbing;transition:none!important;opacity:.97}
-    .piece.snapped{transform:translate3d(0,0,0) rotate(0) scale(1);cursor:default}
+    .piece{cursor:grab;touch-action:none}
+    .piece.dragging{cursor:grabbing;opacity:.97}
+    .piece.snapped{cursor:default;transition:transform .24s cubic-bezier(.2,.8,.3,1)}
     .piece.near:not(.snapped) .piece-seam{stroke:#fff9b9;stroke-opacity:1}
     .guide-image{pointer-events:none;opacity:.115;filter:saturate(.6)}
     .guide-outline{pointer-events:none;fill:none;stroke:#ffdae7;stroke-opacity:.46;stroke-dasharray:12 12;stroke-width:6}
@@ -79,7 +70,7 @@
     .piece image{pointer-events:visiblePainted}
     .board:focus-within{outline:none}
     .board.done .puzzle-frame{opacity:1;transition-delay:.15s}
-    @media(prefers-reduced-motion:reduce){.piece{transition-duration:.01ms!important}}
+    @media(prefers-reduced-motion:reduce){.piece.snapped{transition:none}}
 
     @media(max-width:600px){
       :root{--size:min(68vw, 38dvh, 310px)}
@@ -103,6 +94,11 @@
       :root{--size:min(60vw, 34dvh, 252px)}
     }
 
+    @media(max-height:420px){
+      main{padding-block:6px max(8px,env(safe-area-inset-bottom))}
+      .hero{gap:1px}
+      .footer{gap:4px}
+    }
   </style>
 </head>
 <body>
@@ -177,17 +173,37 @@
 
       const svg=board.querySelector('.puzzle-svg');
       const pieces=[...board.querySelectorAll('.piece')];
-      const pieceState=pieces.map(p=>({el:p,x:0,y:0,snapped:false}));
-      let active=null, completed=0, frameRequest=0;
+      const area=board.parentElement;
+      const pieceState=pieces.map(el=>({
+        el, box:el.querySelector('.piece-seam').getBBox(),
+        x:0,y:0,snapped:false,moved:false
+      }));
+      let active=null, completed=0, cheerTimer;
 
-      function startingOffset(state){
-        const css=getComputedStyle(state.el);
-        return {x:parseFloat(css.getPropertyValue('--dx'))||0,y:parseFloat(css.getPropertyValue('--dy'))||0};
-      }
+      // Offsets and distances use the same coordinates as the SVG paths.
+      const snapRadius=90, magnetRadius=140;
       function setOffset(state,x,y){
         state.x=x;state.y=y;
-        state.el.style.setProperty('--dx',x+'px');
-        state.el.style.setProperty('--dy',y+'px');
+        state.el.style.transform=`translate(${x}px,${y}px)`;
+      }
+      function constrain(state,x,y){
+        const {box,limits}=state;
+        setOffset(state,
+          Math.max(limits.left-box.x,Math.min(x,limits.right-box.x-box.width)),
+          Math.max(limits.top-box.y,Math.min(y,limits.bottom-box.y-box.height)));
+      }
+      function layout(){
+        const rect=area.getBoundingClientRect();
+        const inverse=svg.getScreenCTM().inverse();
+        // Leave room for the non-scaling seam and button hover.
+        const min=new DOMPoint(rect.left+6,rect.top+6).matrixTransform(inverse);
+        const max=new DOMPoint(rect.right-6,rect.bottom-6).matrixTransform(inverse);
+        for(const state of pieceState){
+          state.limits={left:min.x,top:min.y,right:max.x,bottom:max.y};
+          if(state.snapped)continue;
+          if(state.moved)constrain(state,state.x,state.y);
+          else constrain(state,state.box.x===0?-140:140,state.box.y===0?-165:165);
+        }
       }
       function updateProgress(){
         completed=pieceState.filter(p=>p.snapped).length;
@@ -198,75 +214,69 @@
         done=false;board.classList.remove('done');celebrate.replaceChildren();
         for(const state of pieceState){
           state.el.classList.remove('snapped','dragging','near');
-          state.el.style.removeProperty('--dx');state.el.style.removeProperty('--dy');
-          state.el.style.removeProperty('--rot');
-          state.snapped=false;
-          const start=startingOffset(state);state.x=start.x;state.y=start.y;
+          state.snapped=false;state.moved=false;
         }
-        action.textContent='↻ Перемешать';
+        clearTimeout(cheerTimer);
+        layout();
+        button.textContent='↻ Перемешать';
         subtitle.textContent='Перетащи кусочки на свои места — они примагнитятся 🧩';
         updateProgress();
-        softTone(392,.15,.012);
+        if(!soundMuted)softTone(392,.15,.012);
       }
-      pieceState.forEach(state=>{
-        const start=startingOffset(state);state.x=start.x;state.y=start.y;
-      });
-      function onMove(e){
-        if(!active||active.pointerId!==e.pointerId)return;
-        e.preventDefault();
-        active.x=active.originX+(e.clientX-active.pointerX);
-        active.y=active.originY+(e.clientY-active.pointerY);
-        if(frameRequest)return;
-        frameRequest=requestAnimationFrame(()=>{
-          frameRequest=0;if(!active)return;
-          const distance=Math.hypot(active.x,active.y);
-          const radius=Math.max(29,board.clientWidth*.17);
-          const attraction=distance<radius*1.5? .27*(1-distance/(radius*1.5)):0;
-          setOffset(active.state,active.x*(1-attraction),active.y*(1-attraction));
-          active.state.el.classList.toggle('near',distance<radius*1.5);
-        });
-      }
+      layout();
+      new ResizeObserver(layout).observe(area);
       function onDown(e){
         if(active||done||e.button!==0)return;
         const el=e.target.closest('.piece');
-        if(!el)return;
         const state=pieceState.find(p=>p.el===el);
         if(!state||state.snapped)return;
         e.preventDefault();
-        active={state,pointerId:e.pointerId,pointerX:e.clientX,pointerY:e.clientY,originX:state.x,originY:state.y,x:state.x,y:state.y};
+        const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+        active={state,pointerId:e.pointerId,grabX:point.x-state.x,grabY:point.y-state.y};
         el.classList.add('dragging');
-        svg.appendChild(el); // Render the held piece above all others.
-        try{svg.setPointerCapture(e.pointerId)}catch{}
+        svg.appendChild(el);
+        svg.setPointerCapture(e.pointerId);
+      }
+      function onMove(e){
+        if(!active||active.pointerId!==e.pointerId)return;
+        const {state,grabX,grabY}=active;
+        const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+        const x=point.x-grabX,y=point.y-grabY;
+        // Test the unassisted position so clamping at an edge cannot solve a piece.
+        const distance=Math.hypot(x,y);
+        const pull=.55*Math.max(0,1-distance/magnetRadius)**2;
+        state.moved=true;
+        constrain(state,x*(1-pull),y*(1-pull));
+        state.el.classList.toggle('near',distance<=snapRadius);
+        return distance<=snapRadius;
       }
       function onUp(e){
         if(!active||active.pointerId!==e.pointerId)return;
-        if(frameRequest){cancelAnimationFrame(frameRequest);frameRequest=0}
-        const held=active;active=null;
-        const state=held.state,el=state.el;
-        el.classList.remove('dragging','near');
-        const radius=Math.max(29,board.clientWidth*.17);
-        if(Math.hypot(held.x,held.y)<radius){
-          state.snapped=true;el.classList.add('snapped');
-          state.x=0;state.y=0;setOffset(state,0,0);
-          softTone(587.33,.16,.012);
+        const {state}=active;
+        const snap=e.type==='pointerup'&&onMove(e);
+        active=null;
+        state.el.classList.remove('dragging','near');
+        if(snap){
+          state.snapped=true;
+          state.el.classList.add('snapped');
+          setOffset(state,0,0);
+          if(!soundMuted)softTone(587.33,.16,.012);
           updateProgress();
           if(completed===4){
             done=true;board.classList.add('done');
             subtitle.textContent='Ты собрал всех булочек! С Новым годом! 💗';
             hint.textContent='Готово! Нажми «Сыграть снова», чтобы повторить';
-            action.textContent='↻ Сыграть снова';
+            button.textContent='↻ Сыграть снова';
             playSound(true);
-            setTimeout(cheer,550);
+            cheerTimer=setTimeout(cheer,550);
           }
-        }else{
-          setOffset(state,held.x,held.y);
         }
-        try{svg.releasePointerCapture(e.pointerId)}catch{}
       }
       svg.addEventListener('pointerdown',onDown);
       svg.addEventListener('pointermove',onMove);
       svg.addEventListener('pointerup',onUp);
       svg.addEventListener('pointercancel',onUp);
+      svg.addEventListener('lostpointercapture',onUp);
       const soundToggle=document.getElementById('sound-toggle');
       const syncSound=()=>{
         soundToggle.textContent=soundMuted?'🔇 Без звука':'🔊 Звук';
@@ -280,7 +290,7 @@
         syncSound();
         if(!soundMuted)softTone(659.25,.12,.016);
       });
-      action.addEventListener('click',e=>{e.stopPropagation();reset()});
+      button.addEventListener('click',e=>{e.stopPropagation();reset()});
     })();
   </script>
 </body>
