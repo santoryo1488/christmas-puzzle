@@ -11,30 +11,30 @@
     *{box-sizing:border-box}html,body{min-height:100%;margin:0}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#170e22;color:var(--cream);overflow-x:hidden}
     body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 32%,#5f2b58 0%,#301631 40%,#140d20 84%);z-index:-3}
     .aurora{position:fixed;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(circle at 22% 78%,#a83f69 0%,transparent 34%),radial-gradient(circle at 85% 15%,#4c357f 0%,transparent 37%);z-index:-2}
-    .snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}.flake{position:absolute;top:-18px;border-radius:50%;background:#fff;animation:fall linear infinite;opacity:.75;filter:drop-shadow(0 0 4px #fff7)}
+    .snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5;contain:strict}.flake{position:absolute;top:-18px;border-radius:50%;background:#f9f4ff;box-shadow:0 0 3px #ffffff65;animation:fall linear infinite;opacity:.75;will-change:transform;backface-visibility:hidden}
     @keyframes fall{to{transform:translate3d(var(--drift),110vh,0)}}
     main{min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:36px 20px 34px;text-align:center;gap:14px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
     .eyebrow{letter-spacing:.3em;text-transform:uppercase;font-size:11px;font-weight:800;color:#ffd9e5;text-shadow:0 0 15px #fd699b88}
     h1{font-size:clamp(29px,6.1vw,54px);line-height:1.04;letter-spacing:-.05em;margin:0;font-weight:900;text-shadow:0 4px 30px #0008}
     h1 em{font-style:normal;color:var(--pink)}.subtitle{font-size:clamp(13px,3vw,16px);color:#e5ccdf;max-width:440px;margin:0;min-height:25px}
-    .board{position:relative;width:var(--size);height:var(--size);margin:18px 0 12px;isolation:isolate;filter:drop-shadow(0 17px 28px #0007)}
+    .board{position:relative;width:var(--size);height:var(--size);margin:18px 0 12px;isolation:isolate}
     .board::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,#fe83ba22,transparent 65%);z-index:-1}
     .puzzle-svg{width:100%;height:100%;overflow:visible;display:block}
-    .piece{--dx:0px;--dy:0px;--rot:0deg;--delay:0ms;transform-box:fill-box;transform-origin:center;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.91);transition:transform 1.22s cubic-bezier(.2,1.14,.28,1);transition-delay:var(--delay);filter:drop-shadow(0 12px 12px #100b1f91)}
+    .piece{--dx:0px;--dy:0px;--rot:0deg;--delay:0ms;transform-box:fill-box;transform-origin:center;transform:translate3d(var(--dx),var(--dy),0) rotate(var(--rot)) scale(.94);transition:transform 1.65s cubic-bezier(.22,1,.28,1);transition-delay:var(--delay);will-change:transform;backface-visibility:hidden}
     .piece[data-piece="0"]{--dx:-140px;--dy:-160px;--rot:-13deg;--delay:0ms}
-    .piece[data-piece="1"]{--dx:140px;--dy:-165px;--rot:11deg;--delay:85ms}
-    .piece[data-piece="2"]{--dx:-140px;--dy:165px;--rot:8deg;--delay:170ms}
-    .piece[data-piece="3"]{--dx:140px;--dy:165px;--rot:-12deg;--delay:245ms}
-    .piece-seam{stroke:#fff1db;stroke-opacity:.8;stroke-width:6;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:stroke-opacity .6s,stroke-width .6s}
-    .board.done .piece{transform:translate(0,0) rotate(0) scale(1);filter:none}
-    .board.done .piece-seam{stroke:#fff4ea;stroke-opacity:.45;stroke-width:3}
-    .puzzle-frame{stroke:#ffe0e8;stroke-width:9;opacity:0;filter:drop-shadow(0 0 17px #e981b79c);transition:opacity .55s 1.1s}
+    .piece[data-piece="1"]{--dx:140px;--dy:-165px;--rot:11deg;--delay:55ms}
+    .piece[data-piece="2"]{--dx:-140px;--dy:165px;--rot:8deg;--delay:110ms}
+    .piece[data-piece="3"]{--dx:140px;--dy:165px;--rot:-12deg;--delay:165ms}
+    .piece-seam{stroke:#fff1db;stroke-opacity:.8;stroke-width:6;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:stroke-opacity .9s}
+    .board.done .piece{transform:translate3d(0,0,0) rotate(0) scale(1)}
+    .board.done .piece-seam{stroke:#fff4ea;stroke-opacity:.45;stroke-width:6}
+    .puzzle-frame{stroke:#ffe0e8;stroke-width:9;opacity:0;transition:opacity .85s 1.25s;pointer-events:none}
     .board.done .puzzle-frame{opacity:1}
     .action{border:1px solid #fff9e6d6;color:#4b2741;background:linear-gradient(145deg,#fff1da,#f7bdd5);padding:14px 31px;border-radius:16px;font-family:inherit;font-size:15px;letter-spacing:.01em;font-weight:800;box-shadow:0 6px 0 #8e4a77,0 13px 28px #0005,inset 0 1px 0 #fff;cursor:pointer;transition:transform .18s,filter .18s,box-shadow .18s;touch-action:manipulation}
     .action:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 8px 0 #8e4a77,0 17px 30px #0005}
     .action:active{transform:translateY(4px);box-shadow:0 2px 0 #8e4a77,0 6px 18px #0005}
     .action:focus-visible,#sound-toggle:focus-visible{outline:3px solid #fff5cd;outline-offset:4px}
-    .small{font-size:12px;color:#bfa5c0;margin-top:3px}.celebrate{position:fixed;left:50%;top:48%;font-size:0;z-index:6;pointer-events:none}.celebrate i{position:absolute;font-size:23px;font-style:normal;animation:burst 1.25s ease-out both;animation-delay:var(--delay)}
+    .small{font-size:12px;color:#bfa5c0;margin-top:3px}.celebrate{position:fixed;left:50%;top:48%;font-size:0;z-index:6;pointer-events:none}.celebrate i{position:absolute;font-size:20px;font-style:normal;animation:burst 1.7s cubic-bezier(.18,.65,.22,1) both;animation-delay:var(--delay);will-change:transform,opacity}
     @keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.1)}}
     @media(max-width:600px){:root{--size:min(72vw,330px)}main{gap:12px;padding:24px 12px}.board{margin:12px 0 16px}.eyebrow{font-size:9px}.piece[data-piece="0"]{--dx:-65px;--dy:-85px}.piece[data-piece="1"]{--dx:65px;--dy:-85px}.piece[data-piece="2"]{--dx:-65px;--dy:85px}.piece[data-piece="3"]{--dx:65px;--dy:85px}}
     @media(prefers-reduced-motion:reduce){.flake{animation:none}.piece{transition-duration:.01ms}.celebrate i{animation:none}}
@@ -106,7 +106,7 @@
       stage=document.getElementById('stage'),subtitle=document.getElementById('subtitle'),
       hint=document.getElementById('hint'),celebrate=document.getElementById('celebrate');
       const snow=document.getElementById('snow');
-      for(let i=0;i<36;i++){const f=document.createElement('span');f.className='flake';
+      for(let i=0;i<22;i++){const f=document.createElement('span');f.className='flake';
         const s=1+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;opacity:${.2+Math.random()*.6};--drift:${-70+Math.random()*140}px;animation-duration:${7+Math.random()*11}s;animation-delay:${-Math.random()*16}s`;snow.appendChild(f)}
       let done=false,locked=false,timeout;
       let soundMuted = localStorage.getItem('kaban-puzzle-muted') === '1';
@@ -144,13 +144,13 @@
       }
 
       const cheer=()=>{celebrate.replaceChildren();let emojis=['💗','✨','🎄','❄️','🐹','⭐'];
-        for(let i=0;i<24;i++){let p=document.createElement('i');p.textContent=emojis[i%emojis.length];
-          const a=Math.PI*2*i/24,d=110+Math.random()*155;p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${-180+Math.random()*360}deg;--delay:${Math.random()*.2}s`;celebrate.appendChild(p)}
-        setTimeout(()=>celebrate.replaceChildren(),1900)};
+        for(let i=0;i<14;i++){let p=document.createElement('i');p.textContent=emojis[i%emojis.length];
+          const a=Math.PI*2*i/14,d=95+Math.random()*120;p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${-180+Math.random()*360}deg;--delay:${Math.random()*.2}s`;celebrate.appendChild(p)}
+        setTimeout(()=>celebrate.replaceChildren(),2200)};
       function toggle(){if(locked)return;locked=true;clearTimeout(timeout);
         done=!done;playSound(done);board.classList.toggle('done',done);
-        if(done){button.textContent='↻ Ещё раз';subtitle.textContent='Все булочки вместе! С Новым годом! 💗';hint.textContent='Нажми снова, чтобы разъединить';timeout=setTimeout(()=>{locked=false;cheer()},1250)}
-        else{button.textContent='✨ Собрать булочек';subtitle.textContent='Четыре хомячка разлетелись. Помоги им собраться вместе!';hint.textContent='Нажми на экран или кнопку';timeout=setTimeout(()=>locked=false,1150)}
+        if(done){button.textContent='↻ Ещё раз';subtitle.textContent='Все булочки вместе! С Новым годом! 💗';hint.textContent='Нажми снова, чтобы разъединить';timeout=setTimeout(()=>{locked=false;cheer()},1840)}
+        else{button.textContent='✨ Собрать булочек';subtitle.textContent='Четыре хомячка разлетелись. Помоги им собраться вместе!';hint.textContent='Нажми на экран или кнопку';timeout=setTimeout(()=>locked=false,1790)}
       }
       const soundToggle = document.getElementById('sound-toggle');
       const syncSound = () => { soundToggle.textContent = soundMuted ? '🔇 Без звука' : '🔊 Звук'; soundToggle.setAttribute('aria-pressed',String(!soundMuted)); };
