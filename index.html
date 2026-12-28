@@ -48,7 +48,7 @@
     .hero h1{margin:0}
     .hero .subtitle{margin:0;line-height:1.35}
     .play-area{container-type:size;position:relative;display:grid;place-items:center;min-height:0;width:100%;overflow:visible}
-    .board{width:min(var(--size),100cqh - 12px);height:auto;aspect-ratio:1;margin:0;align-self:center;justify-self:center;flex:none}
+    .board{width:min(var(--size),70cqw - 10px,70cqh - 10px);height:auto;aspect-ratio:1;margin:0;align-self:center;justify-self:center;flex:none}
     .footer{position:relative;z-index:8;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0 0;width:100%}
     .button-row{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
     .footer .action{min-height:48px;white-space:nowrap;line-height:1.15}
@@ -125,7 +125,13 @@
       for(let i=0;i<22;i++){const f=document.createElement('span');f.className='flake';
         const s=1+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;opacity:${.2+Math.random()*.6};--drift:${-70+Math.random()*140}px;animation-duration:${7+Math.random()*11}s;animation-delay:${-Math.random()*16}s`;snow.appendChild(f)}
       let done=false;
-      let soundMuted = localStorage.getItem('kaban-puzzle-muted') === '1';
+      function readSetting(key){
+        try{return localStorage.getItem(key)}catch{return null}
+      }
+      function saveSetting(key,value){
+        try{localStorage.setItem(key,value)}catch{ /* Storage may be disabled. */ }
+      }
+      let soundMuted = readSetting('kaban-puzzle-muted') === '1';
 
       // Very soft, short synthesized sound cues; no external audio assets.
       let audioContext;
@@ -180,6 +186,18 @@
       }));
       let active=null, completed=0, cheerTimer;
 
+      const orderKey='kaban-puzzle-order';
+      let order=readSetting(orderKey);
+      if(!order||[...order].sort().join('')!=='0123')order='0123';
+      function shuffle(){
+        // All nine permutations in which every piece changes its corner.
+        const swaps=['1032','1230','1302','2031','2301','2310','3012','3201','3210'];
+        const permutation=swaps[Math.floor(Math.random()*swaps.length)];
+        order=[...permutation].map(i=>order[i]).join('');
+        saveSetting(orderKey,order);
+        layout();
+      }
+
       // Offsets and distances use the same coordinates as the SVG paths.
       const snapRadius=90, magnetRadius=140;
       function setOffset(state,x,y){
@@ -198,11 +216,19 @@
         // Leave room for the non-scaling seam and button hover.
         const min=new DOMPoint(rect.left+6,rect.top+6).matrixTransform(inverse);
         const max=new DOMPoint(rect.right-6,rect.bottom-6).matrixTransform(inverse);
-        for(const state of pieceState){
+        // Reserve room for outward-facing tabs while keeping the square edges aligned.
+        const gapX=Math.min(140,-min.x-85,max.x-1085);
+        const gapY=Math.min(165,-min.y-85,max.y-1085);
+        for(const [index,state] of pieceState.entries()){
           state.limits={left:min.x,top:min.y,right:max.x,bottom:max.y};
           if(state.snapped)continue;
           if(state.moved)constrain(state,state.x,state.y);
-          else constrain(state,state.box.x===0?-140:140,state.box.y===0?-165:165);
+          else{
+            const slot=order.indexOf(String(index));
+            const x=slot%2?500+gapX:-gapX;
+            const y=slot>=2?500+gapY:-gapY;
+            setOffset(state,x-(index%2)*500,y-(index>=2?500:0));
+          }
         }
       }
       function updateProgress(){
@@ -217,13 +243,13 @@
           state.snapped=false;state.moved=false;
         }
         clearTimeout(cheerTimer);
-        layout();
+        shuffle();
         button.textContent='↻ Перемешать';
         subtitle.textContent='Перетащи кусочки на свои места — они примагнитятся 🧩';
         updateProgress();
         if(!soundMuted)softTone(392,.15,.012);
       }
-      layout();
+      shuffle();
       new ResizeObserver(layout).observe(area);
       function onDown(e){
         if(active||done||e.button!==0)return;
@@ -258,6 +284,9 @@
         state.el.classList.remove('dragging','near');
         if(snap){
           state.snapped=true;
+          svg.insertBefore(state.el,svg.querySelector('.piece'));
+          // Resolve the dropped position after reordering so the snap transition starts there.
+          state.el.getScreenCTM();
           state.el.classList.add('snapped');
           setOffset(state,0,0);
           if(!soundMuted)softTone(587.33,.16,.012);
@@ -286,7 +315,7 @@
       soundToggle.addEventListener('click',e=>{
         e.stopPropagation();
         soundMuted=!soundMuted;
-        localStorage.setItem('kaban-puzzle-muted',soundMuted?'1':'0');
+        saveSetting('kaban-puzzle-muted',soundMuted?'1':'0');
         syncSound();
         if(!soundMuted)softTone(659.25,.12,.016);
       });
