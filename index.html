@@ -31,7 +31,11 @@
     .small{font-size:12px;color:#bfa5c0;margin-top:3px}.celebrate{position:fixed;left:50%;top:48%;font-size:0;z-index:6;pointer-events:none}.celebrate i{position:absolute;font-size:20px;font-style:normal;animation:burst 1.7s cubic-bezier(.18,.65,.22,1) both;animation-delay:var(--delay);will-change:transform,opacity}
     @keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.1)}}
     @media(max-width:600px){:root{--size:min(72vw,330px)}main{gap:12px;padding:24px 12px}.board{margin:12px 0 16px}.eyebrow{font-size:9px}}
-    @media(prefers-reduced-motion:reduce){.flake{animation:none}.celebrate i{animation:none}}
+    @keyframes sparkle{0%,100%{opacity:0}20%,65%{opacity:1}}
+    @media(prefers-reduced-motion:reduce){
+      .flake{animation:none}
+      .celebrate i{animation-name:sparkle;transform:translate(var(--x),var(--y))}
+    }
   #sound-toggle{position:fixed;right:18px;bottom:18px;z-index:15;border-radius:14px;padding:10px 15px;font:600 12px system-ui;background:#2c2342e6;color:#ffe8eb;border:1px solid #ffffff53;cursor:pointer;box-shadow:0 4px 18px #0005;backdrop-filter:blur(8px)}
       
     /* Responsive viewport composition: reserve independent space for all three regions. */
@@ -133,7 +137,13 @@
       }
       let soundMuted = readSetting('kaban-puzzle-muted') === '1';
 
-      // Very soft, short synthesized sound cues; no external audio assets.
+      const applause=new Audio('assets/applause.wav');
+      applause.preload='auto';
+      function stopApplause(){
+        applause.pause();
+        applause.currentTime=0;
+      }
+
       let audioContext;
       function softTone(frequency, duration = .18, volume = .024, delay = 0) {
         try {
@@ -167,14 +177,16 @@
 
       const cheer=()=>{
         celebrate.replaceChildren();
+        if(!soundMuted)applause.play().catch(()=>{ /* Playback may be blocked. */ });
         const emojis=['💗','✨','🎄','❄️','🐹','⭐'];
-        for(let i=0;i<14;i++){
+        const count=24;
+        for(let i=0;i<count;i++){
           const p=document.createElement('i');p.textContent=emojis[i%emojis.length];
-          const a=Math.PI*2*i/14,d=95+Math.random()*120;
+          const a=Math.PI*2*i/count,d=95+Math.random()*120;
           p.style.cssText='--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px;--r:'+(Math.random()*360-180)+'deg;--delay:'+Math.random()*.2+'s';
           celebrate.appendChild(p);
         }
-        setTimeout(()=>celebrate.replaceChildren(),2200);
+        cheerTimer=setTimeout(()=>celebrate.replaceChildren(),2200);
       };
 
       const svg=board.querySelector('.puzzle-svg');
@@ -243,6 +255,7 @@
           state.snapped=false;state.moved=false;
         }
         clearTimeout(cheerTimer);
+        stopApplause();
         shuffle();
         button.textContent='↻ Перемешать';
         subtitle.textContent='Перетащи кусочки на свои места — они примагнитятся 🧩';
@@ -315,6 +328,7 @@
       soundToggle.addEventListener('click',e=>{
         e.stopPropagation();
         soundMuted=!soundMuted;
+        if(soundMuted)stopApplause();
         saveSetting('kaban-puzzle-muted',soundMuted?'1':'0');
         syncSound();
         if(!soundMuted)softTone(659.25,.12,.016);
