@@ -34,7 +34,8 @@
     @keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.1)}}
     @media(max-width:600px){:root{--size:min(65vw,340px)}main{gap:12px;padding:24px 12px}.board{margin:12px 0}.piece{border-radius:11px}.eyebrow{font-size:9px}}
     @media(prefers-reduced-motion:reduce){.flake{animation:none}.piece{transition-duration:.01ms}.celebrate i{animation:none}}
-  </style>
+  #sound-toggle{position:fixed;right:14px;bottom:14px;z-index:15;border-radius:20px;padding:8px 13px;font:600 12px system-ui;background:#1a2037cc;color:#fff4ea;border:1px solid #ffffff3b;cursor:pointer;backdrop-filter:blur(8px)}
+      </style>
 </head>
 <body>
   <div class="aurora"></div><div class="snow" id="snow" aria-hidden="true"></div>
@@ -47,7 +48,7 @@
     </div>
     <button class="action" id="action" type="button">✨ Собрать булочек</button>
     <div class="small" id="hint">Нажми на экран или кнопку</div>
-  </main>
+  <button id="sound-toggle" type="button" aria-label="Выключить или включить звуковые эффекты" title="Звуковые эффекты">🔊 Звук</button></main>
   <div class="celebrate" id="celebrate" aria-hidden="true"></div>
   <script>
     (() => {
@@ -58,15 +59,53 @@
       for(let i=0;i<36;i++){const f=document.createElement('span');f.className='flake';
         const s=1+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;opacity:${.2+Math.random()*.6};--drift:${-70+Math.random()*140}px;animation-duration:${7+Math.random()*11}s;animation-delay:${-Math.random()*16}s`;snow.appendChild(f)}
       let done=false,locked=false,timeout;
+      let soundMuted = localStorage.getItem('kaban-puzzle-muted') === '1';
+
+      // Very soft, short synthesized sound cues; no external audio assets.
+      let audioContext;
+      function softTone(frequency, duration = .18, volume = .024, delay = 0) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioContext ||= new AC();
+          if (audioContext.state === 'suspended') audioContext.resume();
+          const start = audioContext.currentTime + delay;
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(frequency, start);
+          oscillator.frequency.exponentialRampToValueAtTime(frequency * 1.015, start + duration);
+          gain.gain.setValueAtTime(.0001, start);
+          gain.gain.exponentialRampToValueAtTime(Math.max(.001, volume), start + .025);
+          gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+          oscillator.connect(gain); gain.connect(audioContext.destination);
+          oscillator.start(start); oscillator.stop(start + duration + .01);
+        } catch { /* Audio unavailable: the puzzle continues silently. */ }
+      }
+      function playSound(isComplete) {
+        if (soundMuted) return;
+        if (isComplete) {
+          softTone(523.25,.25,.018,0);
+          softTone(659.25,.29,.018,.13);
+          softTone(783.99,.40,.015,.27);
+        } else {
+          softTone(392,.16,.012,0);
+        }
+      }
+
       const cheer=()=>{celebrate.replaceChildren();let emojis=['💗','✨','🎄','❄️','🐹','⭐'];
         for(let i=0;i<24;i++){let p=document.createElement('i');p.textContent=emojis[i%emojis.length];
           const a=Math.PI*2*i/24,d=110+Math.random()*155;p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${-180+Math.random()*360}deg;--delay:${Math.random()*.2}s`;celebrate.appendChild(p)}
         setTimeout(()=>celebrate.replaceChildren(),1900)};
       function toggle(){if(locked)return;locked=true;clearTimeout(timeout);
-        done=!done;board.classList.toggle('done',done);
+        done=!done;playSound(done);board.classList.toggle('done',done);
         if(done){button.textContent='↻ Ещё раз';subtitle.textContent='Все булочки вместе! С Новым годом! 💗';hint.textContent='Нажми снова, чтобы разъединить';timeout=setTimeout(()=>{locked=false;cheer()},1250)}
         else{button.textContent='✨ Собрать булочек';subtitle.textContent='Четыре хомячка разлетелись. Помоги им собраться вместе!';hint.textContent='Нажми на экран или кнопку';timeout=setTimeout(()=>locked=false,1150)}
       }
+      const soundToggle = document.getElementById('sound-toggle');
+      const syncSound = () => { soundToggle.textContent = soundMuted ? '🔇 Без звука' : '🔊 Звук'; soundToggle.setAttribute('aria-pressed',String(!soundMuted)); };
+      syncSound();
+      soundToggle.addEventListener('click', e => { e.stopPropagation(); soundMuted=!soundMuted; localStorage.setItem('kaban-puzzle-muted',soundMuted?'1':'0'); syncSound(); if(!soundMuted)softTone(659.25,.12,.016); });
       stage.addEventListener('click',toggle);
       document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target!==button){e.preventDefault();toggle()}});
     })();
