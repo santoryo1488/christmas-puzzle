@@ -52,7 +52,7 @@
     .hero h1{margin:0}
     .hero .subtitle{margin:0;line-height:1.35}
     .play-area{container-type:size;position:relative;display:grid;place-items:center;min-height:0;width:100%;overflow:visible}
-    .board{width:min(var(--size),70cqw - 10px,70cqh - 10px);height:auto;aspect-ratio:1;margin:0;align-self:center;justify-self:center;flex:none}
+    .board{width:min(var(--size),82cqw - 10px,50cqh - 10px);height:auto;aspect-ratio:1;margin:0;align-self:center;justify-self:center;flex:none}
     .footer{position:relative;z-index:8;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0 0;width:100%}
     .button-row{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap}
     .footer .action{min-height:45px;white-space:nowrap;line-height:1.15}
@@ -64,7 +64,7 @@
 
     /* Manual jigsaw: fluid pointer dragging, magnetic snapping and a subtle target guide. */
     .puzzle-svg{touch-action:none;user-select:none;-webkit-user-select:none}
-    .piece{cursor:grab;touch-action:none}
+    .piece{cursor:grab;touch-action:none;transform-box:view-box;transform-origin:0 0}
     .piece.dragging{cursor:grabbing;opacity:.97}
     .piece.snapped{cursor:default;transition:transform .24s cubic-bezier(.2,.8,.3,1)}
     .piece.near:not(.snapped) .piece-seam{stroke:#fff9b9;stroke-opacity:1}
@@ -224,7 +224,7 @@
 
       const pieceState=pieces.map(el=>({
         el, box:el.querySelector('.piece-seam').getBBox(),
-        x:0,y:0,snapped:false,moved:false
+        x:0,y:0,scale:.66,snapped:false,moved:false
       }));
       let active=null, completed=0, cheerTimer;
 
@@ -246,39 +246,62 @@
         layout();
       }
 
-      // Offsets and distances use the same coordinates as the SVG paths.
-      const snapRadius=80, magnetRadius=128;
+      // Keep loose pieces in two separate trays, above and below the central frame.
+      // Their preview scale is reduced so even narrow mobile layouts have breathing room.
+      const snapRadius=76, magnetRadius=128;
+      function pieceCenter(state){
+        return {x:state.box.x+state.box.width/2,y:state.box.y+state.box.height/2};
+      }
       function setOffset(state,x,y){
         state.x=x;state.y=y;
-        state.el.style.transform=`translate(${x}px,${y}px)`;
+        state.el.style.transform=`translate(${x}px,${y}px) scale(${state.scale})`;
       }
       function constrain(state,x,y){
-        const {box,limits}=state;
+        const {box,limits,scale}=state;
+        const left=limits.left-scale*box.x;
+        const right=limits.right-scale*(box.x+box.width);
+        const top=limits.top-scale*box.y;
+        const bottom=limits.bottom-scale*(box.y+box.height);
         setOffset(state,
-          Math.max(limits.left-box.x,Math.min(x,limits.right-box.x-box.width)),
-          Math.max(limits.top-box.y,Math.min(y,limits.bottom-box.y-box.height)));
+          Math.max(left,Math.min(x,right)),
+          Math.max(top,Math.min(y,bottom)));
       }
-      const xsForSlot=[0,333.333,666.667];
+      function distanceToSlot(state,x,y){
+        const c=pieceCenter(state);
+        return Math.hypot(x+(state.scale-1)*c.x,y+(state.scale-1)*c.y);
+      }
       function layout(){
-        const rect=area.getBoundingClientRect();
-        const inverse=svg.getScreenCTM().inverse();
-        // Leave room for the non-scaling seam and button hover.
-        const min=new DOMPoint(rect.left+6,rect.top+6).matrixTransform(inverse);
-        const max=new DOMPoint(rect.right-6,rect.bottom-6).matrixTransform(inverse);
-        // Reserve room for outward-facing tabs while keeping the square edges aligned.
-        const gapX=Math.max(0,Math.min(105,-min.x-65,max.x-1065));
-        const gapY=Math.max(0,Math.min(90,-min.y-60,max.y-1060));
+        if(active)return;
+        const areaRect=area.getBoundingClientRect();
+        const boardRect=board.getBoundingClientRect();
+        const matrix=svg.getScreenCTM();
+        if(!matrix||!areaRect.width||!areaRect.height)return;
+        const inverse=matrix.inverse();
+        const padding=8;
+        const min=new DOMPoint(areaRect.left+padding,areaRect.top+padding).matrixTransform(inverse);
+        const max=new DOMPoint(areaRect.right-padding,areaRect.bottom-padding).matrixTransform(inverse);
+        const pixelsPerUnit=boardRect.width/1000;
+        const trayHeight=Math.min(boardRect.top-areaRect.top,areaRect.bottom-boardRect.bottom);
+        const largestWidth=Math.max(...pieceState.map(p=>p.box.width));
+        const largestHeight=Math.max(...pieceState.map(p=>p.box.height));
+        const previewScale=Math.max(.36,Math.min(.70,
+          (trayHeight-16)/(largestHeight*pixelsPerUnit),
+          (areaRect.width/3-14)/(largestWidth*pixelsPerUnit)));
         for(const [index,state] of pieceState.entries()){
           state.limits={left:min.x,top:min.y,right:max.x,bottom:max.y};
           if(state.snapped)continue;
-          if(state.moved)constrain(state,state.x,state.y);
-          else{
-            const slot=order.indexOf(String(index));
-            const c=slot%3,row=Math.floor(slot/3);
-            const x=xsForSlot[c]+(c===0?-gapX:(c===2?gapX:0));
-            const y=row*500+(row===0?-gapY:gapY);
-            setOffset(state,x-(index%3)*333.333,y-Math.floor(index/3)*500);
-          }
+          if(state.moved){constrain(state,state.x,state.y);continue;}
+          state.scale=previewScale;
+          const slot=order.indexOf(String(index));
+          const column=slot%3, row=Math.floor(slot/3);
+          // Equal-width slots keep all three previews apart, independently of shuffle.
+          const centerX=areaRect.left+(column+.5)*areaRect.width/3;
+          const centerY=row===0?
+            (areaRect.top+boardRect.top)/2:
+            (boardRect.bottom+areaRect.bottom)/2;
+          const target=new DOMPoint(centerX,centerY).matrixTransform(inverse);
+          const c=pieceCenter(state);
+          constrain(state,target.x-state.scale*c.x,target.y-state.scale*c.y);
         }
       }
       function updateProgress(){
@@ -290,7 +313,7 @@
         done=false;board.classList.remove('done');celebrate.replaceChildren();
         for(const state of pieceState){
           state.el.classList.remove('snapped','dragging','near');
-          state.snapped=false;state.moved=false;
+          state.snapped=false;state.moved=false;state.scale=.66;
         }
         clearTimeout(cheerTimer);
         stopApplause();
@@ -320,10 +343,13 @@
         const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
         const x=point.x-grabX,y=point.y-grabY;
         // Test the unassisted position so clamping at an edge cannot solve a piece.
-        const distance=Math.hypot(x,y);
+        const distance=distanceToSlot(state,x,y);
         const pull=.55*Math.max(0,1-distance/magnetRadius)**2;
+        const center=pieceCenter(state);
+        const correctionX=(1-state.scale)*center.x;
+        const correctionY=(1-state.scale)*center.y;
         state.moved=true;
-        constrain(state,x*(1-pull),y*(1-pull));
+        constrain(state,x*(1-pull)+correctionX*pull,y*(1-pull)+correctionY*pull);
         state.el.classList.toggle('near',distance<=snapRadius);
         return distance<=snapRadius;
       }
@@ -335,6 +361,7 @@
         state.el.classList.remove('dragging','near');
         if(snap){
           state.snapped=true;
+          state.scale=1;
           svg.insertBefore(state.el,svg.querySelector('.piece'));
           // Resolve the dropped position after reordering so the snap transition starts there.
           state.el.getScreenCTM();
