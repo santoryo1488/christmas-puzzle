@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#170e22">
-  <meta name="description" content="Маленькая новогодняя открытка-пазл с хомячками. Перетаскивай фигурные кусочки и собери булочек!">
-  <title>Собери булочек 🐹 | Kaban Games</title>
+  <meta name="description" content="Новогодний пазл с Приставом Коккичем. Перетаскивай фигурные детали и собери картинку!">
+  <title>Создай пазл с Приставом Коккичем 🧩 | Kaban Games</title>
   <style>
     :root{color-scheme:dark;--size:min(66vmin,440px);--cream:#fff2df;--pink:#ffb6d5}
     *{box-sizing:border-box}html,body{min-height:100%;margin:0}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#170e22;color:var(--cream);overflow-x:hidden}
@@ -49,7 +49,7 @@
       overflow:hidden;cursor:default;
     }
     .hero{display:flex;align-items:center;flex-direction:column;gap:8px;max-width:100%;z-index:2}
-    .hero h1{margin:0}
+    .hero h1{margin:0;max-width:680px;text-wrap:balance;font-size:clamp(25px,4.6vw,43px)}
     .hero .subtitle{margin:0;line-height:1.35}
     .play-area{container-type:size;position:relative;display:grid;place-items:center;min-height:0;width:100%;overflow:visible}
     .board{width:min(var(--size),82cqw - 10px,50cqh - 10px);height:auto;aspect-ratio:1;margin:0;align-self:center;justify-self:center;flex:none}
@@ -81,7 +81,7 @@
     @media(max-width:600px){
       :root{--size:min(68vw, 38dvh, 310px)}
       main{padding:clamp(12px,2dvh,20px) 12px max(15px,env(safe-area-inset-bottom))}
-      .hero{gap:7px}.hero h1{font-size:clamp(26px,7vw,37px)}
+      .hero{gap:7px}.hero h1{font-size:clamp(24px,6vw,33px)}
       .hero .subtitle{font-size:clamp(12px,3vw,14px)}
       .footer{gap:9px;padding-top:5px}
       .footer .action{padding:12px 19px;font-size:14px}
@@ -111,7 +111,7 @@
   <div class="aurora"></div><div class="snow" id="snow" aria-hidden="true"></div>
   <main id="stage" role="main" aria-label="Новогодний пазл с хомячками. Перетаскивай кусочки на свои места.">
     <header class="hero">    <div class="eyebrow">✦ Kaban Games · Новогодний выпуск ✦</div>
-    <h1>Собери <em>булочек</em> 🐹</h1>
+    <h1>Создай пазл с <em>Приставом Коккичем</em> 🧩</h1>
     <p class="subtitle" id="subtitle" aria-live="polite">Перетащи кусочки на свои места — они примагнитятся 🧩</p>
     </header>
     <div class="play-area">
