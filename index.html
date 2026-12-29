@@ -54,10 +54,12 @@
     .play-area{container-type:size;position:relative;display:grid;place-items:center;min-height:0;width:100%;overflow:visible}
     .board{width:min(var(--size),70cqw - 10px,70cqh - 10px);height:auto;aspect-ratio:1;margin:0;align-self:center;justify-self:center;flex:none}
     .footer{position:relative;z-index:8;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0 0;width:100%}
-    .button-row{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
-    .footer .action{min-height:48px;white-space:nowrap;line-height:1.15}
+    .button-row{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap}
+    .footer .action{min-height:45px;white-space:nowrap;line-height:1.15}
     .footer .small{margin:0;min-height:19px;line-height:1.3}
     #sound-toggle{position:static;inset:auto;min-height:43px;border-radius:14px;padding:10px 13px;font-size:12px;white-space:nowrap}
+    .scene-button{border:1px solid #ffffff53;color:#ffe8eb;background:#2c2342e6;border-radius:14px;min-height:43px;padding:10px 13px;font:600 12px system-ui;cursor:pointer;white-space:nowrap}
+    .scene-button[hidden]{display:none}
     .board,.footer button{cursor:pointer}
 
     /* Manual jigsaw: fluid pointer dragging, magnetic snapping and a subtle target guide. */
@@ -117,7 +119,7 @@
       <svg class="puzzle-svg" viewBox="0 0 1000 1000" role="img" aria-label="Шесть деталей пазла"><defs><clipPath id="jigsaw-0" clipPathUnits="userSpaceOnUse"><path d="M0.00 0.00 L333.00 0.00 L333.00 100.00 L333.00 160.00 L346.00 182.50 L359.00 170.00 L389.00 160.00 L421.00 180.00 L435.00 250.00 L421.00 320.00 L389.00 340.00 L359.00 330.00 L346.00 317.50 L333.00 340.00 L333.00 400.00 L333.00 500.00 L266.40 500.00 L226.44 500.00 L211.46 487.00 L219.78 474.00 L226.44 444.00 L213.12 412.00 L166.50 398.00 L119.88 412.00 L106.56 444.00 L113.22 474.00 L121.55 487.00 L106.56 500.00 L66.60 500.00 L0.00 500.00 L0.00 0.00Z"/></clipPath><clipPath id="jigsaw-1" clipPathUnits="userSpaceOnUse"><path d="M333.00 0.00 L667.00 0.00 L667.00 100.00 L667.00 160.00 L654.00 182.50 L641.00 170.00 L611.00 160.00 L579.00 180.00 L565.00 250.00 L579.00 320.00 L611.00 340.00 L641.00 330.00 L654.00 317.50 L667.00 340.00 L667.00 400.00 L667.00 500.00 L600.20 500.00 L560.12 500.00 L545.09 513.00 L553.44 526.00 L560.12 556.00 L546.76 588.00 L500.00 602.00 L453.24 588.00 L439.88 556.00 L446.56 526.00 L454.91 513.00 L439.88 500.00 L399.80 500.00 L333.00 500.00 L333.00 400.00 L333.00 340.00 L346.00 317.50 L359.00 330.00 L389.00 340.00 L421.00 320.00 L435.00 250.00 L421.00 180.00 L389.00 160.00 L359.00 170.00 L346.00 182.50 L333.00 160.00 L333.00 100.00 L333.00 0.00Z"/></clipPath><clipPath id="jigsaw-2" clipPathUnits="userSpaceOnUse"><path d="M667.00 0.00 L1000.00 0.00 L1000.00 500.00 L933.40 500.00 L893.44 500.00 L878.46 487.00 L886.78 474.00 L893.44 444.00 L880.12 412.00 L833.50 398.00 L786.88 412.00 L773.56 444.00 L780.22 474.00 L788.54 487.00 L773.56 500.00 L733.60 500.00 L667.00 500.00 L667.00 400.00 L667.00 340.00 L654.00 317.50 L641.00 330.00 L611.00 340.00 L579.00 320.00 L565.00 250.00 L579.00 180.00 L611.00 160.00 L641.00 170.00 L654.00 182.50 L667.00 160.00 L667.00 100.00 L667.00 0.00Z"/></clipPath><clipPath id="jigsaw-3" clipPathUnits="userSpaceOnUse"><path d="M0.00 500.00 L333.00 500.00 L333.00 600.00 L333.00 660.00 L320.00 682.50 L307.00 670.00 L277.00 660.00 L245.00 680.00 L231.00 750.00 L245.00 820.00 L277.00 840.00 L307.00 830.00 L320.00 817.50 L333.00 840.00 L333.00 900.00 L333.00 1000.00 L0.00 1000.00 L0.00 500.00Z"/></clipPath><clipPath id="jigsaw-4" clipPathUnits="userSpaceOnUse"><path d="M333.00 500.00 L667.00 500.00 L667.00 600.00 L667.00 660.00 L680.00 682.50 L693.00 670.00 L723.00 660.00 L755.00 680.00 L769.00 750.00 L755.00 820.00 L723.00 840.00 L693.00 830.00 L680.00 817.50 L667.00 840.00 L667.00 900.00 L667.00 1000.00 L333.00 1000.00 L333.00 900.00 L333.00 840.00 L320.00 817.50 L307.00 830.00 L277.00 840.00 L245.00 820.00 L231.00 750.00 L245.00 680.00 L277.00 660.00 L307.00 670.00 L320.00 682.50 L333.00 660.00 L333.00 600.00 L333.00 500.00Z"/></clipPath><clipPath id="jigsaw-5" clipPathUnits="userSpaceOnUse"><path d="M667.00 500.00 L1000.00 500.00 L1000.00 1000.00 L667.00 1000.00 L667.00 900.00 L667.00 840.00 L680.00 817.50 L693.00 830.00 L723.00 840.00 L755.00 820.00 L769.00 750.00 L755.00 680.00 L723.00 660.00 L693.00 670.00 L680.00 682.50 L667.00 660.00 L667.00 600.00 L667.00 500.00Z"/></clipPath></defs><image class="guide-image" href="assets/hamsters.jpg" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice"/><rect class="guide-outline" x="2" y="2" width="996" height="996" rx="26"/><g class="piece" data-piece="0"><image href="assets/hamsters.jpg" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice" clip-path="url(#jigsaw-0)"/><path class="piece-seam" d="M0.00 0.00 L333.00 0.00 L333.00 100.00 L333.00 160.00 L346.00 182.50 L359.00 170.00 L389.00 160.00 L421.00 180.00 L435.00 250.00 L421.00 320.00 L389.00 340.00 L359.00 330.00 L346.00 317.50 L333.00 340.00 L333.00 400.00 L333.00 500.00 L266.40 500.00 L226.44 500.00 L211.46 487.00 L219.78 474.00 L226.44 444.00 L213.12 412.00 L166.50 398.00 L119.88 412.00 L106.56 444.00 L113.22 474.00 L121.55 487.00 L106.56 500.00 L66.60 500.00 L0.00 500.00 L0.00 0.00Z" fill="none"/></g><g class="piece" data-piece="1"><image href="assets/hamsters.jpg" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice" clip-path="url(#jigsaw-1)"/><path class="piece-seam" d="M333.00 0.00 L667.00 0.00 L667.00 100.00 L667.00 160.00 L654.00 182.50 L641.00 170.00 L611.00 160.00 L579.00 180.00 L565.00 250.00 L579.00 320.00 L611.00 340.00 L641.00 330.00 L654.00 317.50 L667.00 340.00 L667.00 400.00 L667.00 500.00 L600.20 500.00 L560.12 500.00 L545.09 513.00 L553.44 526.00 L560.12 556.00 L546.76 588.00 L500.00 602.00 L453.24 588.00 L439.88 556.00 L446.56 526.00 L454.91 513.00 L439.88 500.00 L399.80 500.00 L333.00 500.00 L333.00 400.00 L333.00 340.00 L346.00 317.50 L359.00 330.00 L389.00 340.00 L421.00 320.00 L435.00 250.00 L421.00 180.00 L389.00 160.00 L359.00 170.00 L346.00 182.50 L333.00 160.00 L333.00 100.00 L333.00 0.00Z" fill="none"/></g><g class="piece" data-piece="2"><image href="assets/hamsters.jpg" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice" clip-path="url(#jigsaw-2)"/><path class="piece-seam" d="M667.00 0.00 L1000.00 0.00 L1000.00 500.00 L933.40 500.00 L893.44 500.00 L878.46 487.00 L886.78 474.00 L893.44 444.00 L880.12 412.00 L833.50 398.00 L786.88 412.00 L773.56 444.00 L780.22 474.00 L788.54 487.00 L773.56 500.00 L733.60 500.00 L667.00 500.00 L667.00 400.00 L667.00 340.00 L654.00 317.50 L641.00 330.00 L611.00 340.00 L579.00 320.00 L565.00 250.00 L579.00 180.00 L611.00 160.00 L641.00 170.00 L654.00 182.50 L667.00 160.00 L667.00 100.00 L667.00 0.00Z" fill="none"/></g><g class="piece" data-piece="3"><image href="assets/hamsters.jpg" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice" clip-path="url(#jigsaw-3)"/><path class="piece-seam" d="M0.00 500.00 L333.00 500.00 L333.00 600.00 L333.00 660.00 L320.00 682.50 L307.00 670.00 L277.00 660.00 L245.00 680.00 L231.00 750.00 L245.00 820.00 L277.00 840.00 L307.00 830.00 L320.00 817.50 L333.00 840.00 L333.00 900.00 L333.00 1000.00 L0.00 1000.00 L0.00 500.00Z" fill="none"/></g><g class="piece" data-piece="4"><image href="assets/hamsters.jpg" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice" clip-path="url(#jigsaw-4)"/><path class="piece-seam" d="M333.00 500.00 L667.00 500.00 L667.00 600.00 L667.00 660.00 L680.00 682.50 L693.00 670.00 L723.00 660.00 L755.00 680.00 L769.00 750.00 L755.00 820.00 L723.00 840.00 L693.00 830.00 L680.00 817.50 L667.00 840.00 L667.00 900.00 L667.00 1000.00 L333.00 1000.00 L333.00 900.00 L333.00 840.00 L320.00 817.50 L307.00 830.00 L277.00 840.00 L245.00 820.00 L231.00 750.00 L245.00 680.00 L277.00 660.00 L307.00 670.00 L320.00 682.50 L333.00 660.00 L333.00 600.00 L333.00 500.00Z" fill="none"/></g><g class="piece" data-piece="5"><image href="assets/hamsters.jpg" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice" clip-path="url(#jigsaw-5)"/><path class="piece-seam" d="M667.00 500.00 L1000.00 500.00 L1000.00 1000.00 L667.00 1000.00 L667.00 900.00 L667.00 840.00 L680.00 817.50 L693.00 830.00 L723.00 840.00 L755.00 820.00 L769.00 750.00 L755.00 680.00 L723.00 660.00 L693.00 670.00 L680.00 682.50 L667.00 660.00 L667.00 600.00 L667.00 500.00Z" fill="none"/></g><rect class="puzzle-frame" x="4" y="4" width="992" height="992" rx="25" fill="none"/></svg>
     </div>
     </div>
-    <footer class="footer"><div class="button-row"><button class="action" id="action" type="button">↻ Перемешать</button><button id="sound-toggle" type="button" aria-label="Выключить или включить звуковые эффекты" title="Звуковые эффекты">🔊 Звук</button></div><div class="small" id="hint">Собрано: 0 из 4 · перетаскивай мышкой или пальцем</div></footer>
+    <footer class="footer"><div class="button-row"><button class="action" id="action" type="button">↻ Перемешать</button><button id="scene-toggle" type="button" class="scene-button" hidden>🎨 Картинка 1/6</button><button id="sound-toggle" type="button" aria-label="Выключить или включить звуковые эффекты" title="Звуковые эффекты">🔊 Звук</button></div><div class="small" id="hint">Собрано: 0 из 4 · перетаскивай мышкой или пальцем</div></footer>
 </main>
   <div class="celebrate" id="celebrate" aria-hidden="true"></div>
   <script>
@@ -192,6 +194,34 @@
       const svg=board.querySelector('.puzzle-svg');
       const pieces=[...board.querySelectorAll('.piece')];
       const area=board.parentElement;
+      // The six artwork files become available as soon as the image pack is uploaded.
+      const sceneButton=document.getElementById('scene-toggle');
+      const artFiles=[1,2,3,4,5,6].map(n=>'assets/puzzle-'+n+'.webp');
+      let availableArt=[],currentArt=0;
+      const imageNodes=[...svg.querySelectorAll('image')];
+      const changeArt=(src)=>{
+        imageNodes.forEach(image=>image.setAttribute('href',src));
+        currentArt=availableArt.indexOf(src);
+        sceneButton.textContent='🎨 Картинка '+(currentArt+1)+'/'+availableArt.length;
+        reset();
+      };
+      Promise.all(artFiles.map(src=>new Promise(resolve=>{
+        const img=new Image();
+        img.onload=()=>resolve(src);
+        img.onerror=()=>resolve(null);
+        img.src=src;
+      }))).then(results=>{
+        availableArt=results.filter(Boolean);
+        if(availableArt.length){
+          sceneButton.hidden=availableArt.length<2;
+          changeArt(availableArt[Math.floor(Math.random()*availableArt.length)]);
+        }
+      });
+      sceneButton.addEventListener('click',e=>{
+        e.stopPropagation();
+        if(availableArt.length>1)changeArt(availableArt[(currentArt+1)%availableArt.length]);
+      });
+
       const pieceState=pieces.map(el=>({
         el, box:el.querySelector('.piece-seam').getBBox(),
         x:0,y:0,snapped:false,moved:false
